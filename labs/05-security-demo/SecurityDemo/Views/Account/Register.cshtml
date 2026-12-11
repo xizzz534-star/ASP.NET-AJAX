@@ -1,0 +1,30 @@
+@model RegisterViewModel
+@{ ViewData["Title"] = "Регистрация"; }
+<h1>Регистрация</h1>
+<div class="card">
+    <form asp-action="Register" method="post">
+        <div asp-validation-summary="All" class="error"></div>
+
+        <label asp-for="Email"></label>
+        <input asp-for="Email" />
+        <span asp-validation-for="Email" class="error"></span>
+
+        <label asp-for="FullName"></label>
+        <input asp-for="FullName" />
+        <span asp-validation-for="FullName" class="error"></span>
+
+        <label asp-for="Age"></label>
+        <input asp-for="Age" />
+        <span asp-validation-for="Age" class="error"></span>
+
+        <label asp-for="Password"></label>
+        <input asp-for="Password" />
+        <span asp-validation-for="Password" class="error"></span>
+
+        <label asp-for="ConfirmPassword"></label>
+        <input asp-for="ConfirmPassword" />
+        <span asp-validation-for="ConfirmPassword" class="error"></span>
+
+        <p><button type="submit">Зарегистрироваться</button></p>
+    </form>
+</div>

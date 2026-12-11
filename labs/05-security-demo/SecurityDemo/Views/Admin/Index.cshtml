@@ -1,0 +1,32 @@
+@model List<UserRowViewModel>
+@{ ViewData["Title"] = "Админ-панель"; }
+<h1>Админ-панель</h1>
+<p class="muted">Доступно только политике <code>RequireAdmin</code>. Смена роли применяется сразу.</p>
+
+<table>
+    <tr><th>Email</th><th>Имя</th><th>Роли</th><th>Назначить роль</th></tr>
+    @foreach (var u in Model)
+    {
+        <tr>
+            <td>@u.Email</td>
+            <td>@u.FullName</td>
+            <td>
+                @foreach (var r in u.Roles)
+                {
+                    <span class="tag">@r</span>
+                }
+            </td>
+            <td>
+                <form asp-action="SetRole" method="post" class="inline">
+                    <input type="hidden" name="id" value="@u.Id" />
+                    <select name="role">
+                        <option>User</option>
+                        <option>Author</option>
+                        <option>Admin</option>
+                    </select>
+                    <button type="submit">OK</button>
+                </form>
+            </td>
+        </tr>
+    }
+</table>

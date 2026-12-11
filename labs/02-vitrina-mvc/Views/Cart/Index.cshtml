@@ -1,0 +1,95 @@
+@model CartViewModel
+@{
+    ViewData["Title"] = "Корзина";
+}
+
+<h1 class="page-title">Корзина</h1>
+
+@if (!Model.Items.Any())
+{
+    var emptyAlert = new AlertModel("warning", "Корзина пуста");
+    <partial name="_AlertPartial" model="emptyAlert" />
+    <div class="text-center">
+        <a asp-controller="Catalog" asp-action="Index" class="btn btn-primary">Перейти в каталог</a>
+    </div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>Товар</th>
+                    <th class="text-end">Цена</th>
+                    <th class="text-center">Кол-во</th>
+                    <th class="text-end">Сумма</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.Items)
+                {
+                    <tr>
+                        <td>
+                            <img src="~/img/@item.Image" alt="@item.Name" class="cart-thumb me-2" />
+                            @item.Name
+                        </td>
+                        <td class="text-end">@item.Price.ToString("C")</td>
+                        <td class="text-center">@item.Quantity</td>
+                        <td class="text-end">@item.Total.ToString("C")</td>
+                        <td class="text-end">
+                            <form asp-action="Remove" method="post">
+                                <input type="hidden" name="id" value="@item.Id" />
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Удалить</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+            <tfoot>
+                <tr>
+                    <th colspan="3" class="text-end">Итого:</th>
+                    <th class="text-end">@Model.TotalAmount.ToString("C")</th>
+                    <th></th>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+
+    <div class="text-end">
+        <button type="button" class="btn btn-order btn-lg" data-bs-toggle="modal" data-bs-target="#confirmOrderModal">
+            Оформить заказ
+        </button>
+    </div>
+
+    <!-- Модальное окно подтверждения заказа -->
+    <div class="modal fade" id="confirmOrderModal" tabindex="-1" aria-labelledby="confirmOrderTitle" aria-hidden="true">
+        <div class="modal-dialog">
+            <form asp-action="Confirm" method="post" class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="confirmOrderTitle">Подтверждение заказа</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Закрыть"></button>
+                </div>
+                <div class="modal-body">
+                    <p>
+                        Вы уверены, что хотите оформить заказ на сумму
+                        <strong>@Model.TotalAmount.ToString("C")</strong>?
+                    </p>
+                    <ul class="list-group mb-3">
+                        @foreach (var item in Model.Items)
+                        {
+                            <li class="list-group-item d-flex justify-content-between">
+                                <span>@item.Name × @item.Quantity</span>
+                                <span>@item.Total.ToString("C")</span>
+                            </li>
+                        }
+                    </ul>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                    <button type="submit" class="btn btn-primary">Подтвердить</button>
+                </div>
+            </form>
+        </div>
+    </div>
+}

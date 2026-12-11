@@ -1,0 +1,48 @@
+@using Microsoft.AspNetCore.Antiforgery
+@inject IAntiforgery Antiforgery
+@{
+    // Токен для AJAX-запросов (читается из meta-тега в site.js)
+    var tokens = Antiforgery.GetAndStoreTokens(Context);
+    var roles = User.Claims.Where(c => c.Type == ClaimTypes.Role).Select(c => c.Value);
+}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="csrf-token" content="@tokens.RequestToken" />
+    <title>@ViewData["Title"] - SecurityDemo</title>
+    <link rel="stylesheet" href="~/css/site.css" />
+</head>
+<body>
+    <header>
+        <nav>
+            <a class="brand" asp-controller="Home" asp-action="Index">SecurityDemo</a>
+            <a asp-controller="Task" asp-action="Index">Задачи</a>
+            <a asp-controller="Home" asp-action="Profile">Профиль</a>
+            <a asp-controller="Home" asp-action="Restricted">18+</a>
+            @if (User.IsInRole("Admin"))
+            {
+                <a asp-controller="Admin" asp-action="Index">Админ-панель</a>
+            }
+            <span class="spacer"></span>
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <span class="who">@User.Identity.Name (@string.Join(", ", roles))</span>
+                <form asp-controller="Account" asp-action="Logout" method="post" class="inline">
+                    <button type="submit" class="link">Выход</button>
+                </form>
+            }
+            else
+            {
+                <a asp-controller="Account" asp-action="Login">Вход</a>
+                <a asp-controller="Account" asp-action="Register">Регистрация</a>
+            }
+        </nav>
+    </header>
+    <main>
+        @RenderBody()
+    </main>
+    <script src="~/js/site.js"></script>
+</body>
+</html>

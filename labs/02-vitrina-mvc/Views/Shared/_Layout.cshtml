@@ -1,0 +1,78 @@
+@{
+    var cartCount = Context.Session.GetInt32("cartCount") ?? 0;
+    var alerts = new List<AlertModel>();
+    if (TempData["Success"] is string s) alerts.Add(new AlertModel("success", s, true));
+    if (TempData["Warning"] is string w) alerts.Add(new AlertModel("warning", w));
+    if (TempData["Error"] is string e) alerts.Add(new AlertModel("danger", e));
+}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] — Витрина</title>
+
+    <environment include="Development">
+        <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.css" />
+        <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    </environment>
+    <environment exclude="Development">
+        <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+        <link rel="stylesheet" href="~/css/site.min.css" asp-append-version="true" />
+    </environment>
+</head>
+<body class="d-flex flex-column min-vh-100">
+    <header>
+        <nav class="navbar navbar-expand-md navbar-dark bg-dark">
+            <div class="container">
+                <a class="navbar-brand fw-bold" asp-controller="Catalog" asp-action="Index">🛍 Витрина</a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                        data-bs-target="#mainNav" aria-controls="mainNav"
+                        aria-expanded="false" aria-label="Открыть меню">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="mainNav">
+                    <ul class="navbar-nav me-auto mb-2 mb-md-0">
+                        <li class="nav-item"><a class="nav-link" asp-controller="Catalog" asp-action="Index">Каталог</a></li>
+                        <li class="nav-item">
+                            <a class="nav-link" asp-controller="Cart" asp-action="Index">
+                                Корзина
+                                @if (cartCount > 0)
+                                {
+                                    <span class="badge rounded-pill bg-danger">@cartCount</span>
+                                }
+                            </a>
+                        </li>
+                        <li class="nav-item"><a class="nav-link" asp-controller="Admin" asp-action="Index">Админ</a></li>
+                    </ul>
+                    <button type="button" class="btn btn-outline-light">Войти</button>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main class="container py-4 flex-grow-1">
+        @foreach (var alert in alerts)
+        {
+            <partial name="_AlertPartial" model="alert" />
+        }
+        @RenderBody()
+    </main>
+
+    <footer class="bg-light border-top py-3 mt-auto">
+        <div class="container text-center text-muted small">
+            © @DateTime.Now.Year Витрина товаров — учебный проект (ASP.NET Core + Bootstrap)
+        </div>
+    </footer>
+
+    <environment include="Development">
+        <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.js"></script>
+        <script src="~/js/site.js" asp-append-version="true"></script>
+    </environment>
+    <environment exclude="Development">
+        <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+        <script src="~/js/site.min.js" asp-append-version="true"></script>
+    </environment>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

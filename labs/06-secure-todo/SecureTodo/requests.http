@@ -1,0 +1,76 @@
+@host = https://localhost:7080
+
+### 1. Логин (получить токен) — админ из seed
+# @name login
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@todo.com",
+  "password": "Admin123!"
+}
+
+###
+@token = {{login.response.body.$.accessToken}}
+@refreshToken = {{login.response.body.$.refreshToken}}
+
+### 2. Получить задачи (с токеном)
+GET {{host}}/api/tasks
+Authorization: Bearer {{token}}
+
+### 3. Создать задачу (с токеном) — UserId берётся из токена
+POST {{host}}/api/tasks
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "title": "Купить хлеб",
+  "description": "Из http-файла"
+}
+
+### 4. Получить задачи БЕЗ токена — должен быть 401
+GET {{host}}/api/tasks
+
+### 5. Обновить задачу (id=1)
+PUT {{host}}/api/tasks/1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "title": "Купить хлеб и молоко",
+  "description": "Обновлено",
+  "isCompleted": true
+}
+
+### 6. Удалить задачу (id=1)
+DELETE {{host}}/api/tasks/1
+Authorization: Bearer {{token}}
+
+### 7. Обновить пару токенов по refresh-токену (ротация)
+# @name refresh
+POST {{host}}/api/auth/refresh
+Content-Type: application/json
+
+{
+  "refreshToken": "{{refreshToken}}"
+}
+
+### 8. Повторить refresh со СТАРЫМ токеном — должен быть 401
+POST {{host}}/api/auth/refresh
+Content-Type: application/json
+
+{
+  "refreshToken": "{{refreshToken}}"
+}
+
+### 9. Выход (отзыв refresh-токена)
+POST {{host}}/api/auth/logout
+Content-Type: application/json
+
+{
+  "refreshToken": "{{refreshToken}}"
+}
+
+### 10. Выйти на всех устройствах
+POST {{host}}/api/auth/logout-all
+Authorization: Bearer {{token}}

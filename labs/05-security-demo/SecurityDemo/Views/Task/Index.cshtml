@@ -1,0 +1,29 @@
+@model List<TaskItem>
+@inject IAuthorizationService Auth
+@{ ViewData["Title"] = "Задачи"; }
+<h1>Задачи</h1>
+
+@if (User.IsInRole("Admin") || User.IsInRole("Author"))
+{
+    <p><a class="btn" asp-action="Create">Новая задача</a></p>
+}
+
+<table>
+    <tr><th>Название</th><th>Описание</th><th>Автор</th><th>Лайки</th><th></th></tr>
+    @foreach (var t in Model)
+    {
+        <tr>
+            @* @ кодирует HTML автоматически: <script> превратится в &lt;script&gt; *@
+            <td>@t.Title</td>
+            <td>@t.Description</td>
+            <td>@t.User?.Email</td>
+            <td><button type="button" class="like-btn" data-task-id="@t.Id">👍 <span>@t.Likes</span></button></td>
+            <td>
+                @if ((await Auth.AuthorizeAsync(User, t, "CanEditTask")).Succeeded)
+                {
+                    <a asp-action="Edit" asp-route-id="@t.Id">Изменить</a>
+                }
+            </td>
+        </tr>
+    }
+</table>

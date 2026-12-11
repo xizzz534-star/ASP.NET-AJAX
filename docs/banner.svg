@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="360" viewBox="0 0 1280 360" role="img" aria-label="ASP.NET Core — учебный архив">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#06080f"/>
+      <stop offset="0.55" stop-color="#0a0d18"/>
+      <stop offset="1" stop-color="#0d0b1a"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#8b7bff"/>
+      <stop offset="0.5" stop-color="#61c8ff"/>
+      <stop offset="1" stop-color="#d9b96a"/>
+    </linearGradient>
+    <linearGradient id="title" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#a99bff"/>
+      <stop offset="0.55" stop-color="#69d2ff"/>
+      <stop offset="1" stop-color="#f0cf8e"/>
+    </linearGradient>
+    <radialGradient id="glowA" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#512bd4" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#512bd4" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowB" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#22d3ee" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#22d3ee" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#ffffff" stroke-opacity="0.045" stroke-width="1"/>
+    </pattern>
+    <filter id="soft" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="18"/>
+    </filter>
+  </defs>
+
+  <rect width="1280" height="360" fill="url(#bg)"/>
+  <rect width="1280" height="360" fill="url(#grid)"/>
+  <ellipse cx="1090" cy="40" rx="430" ry="300" fill="url(#glowA)"/>
+  <ellipse cx="120" cy="360" rx="420" ry="260" fill="url(#glowB)"/>
+
+  <text x="1188" y="262" text-anchor="end" font-family="'Segoe UI','Inter','Helvetica Neue',Arial,sans-serif"
+        font-size="228" font-weight="800" letter-spacing="-8"
+        fill="none" stroke="url(#accent)" stroke-opacity="0.20" stroke-width="2">.NET</text>
+  <circle cx="1160" cy="86" r="30" fill="none" stroke="url(#accent)" stroke-opacity="0.45" stroke-width="1.5"/>
+  <text x="1160" y="98" text-anchor="middle" font-family="'Segoe UI','Inter','Helvetica Neue',Arial,sans-serif"
+        font-size="30" font-weight="700" fill="#c9c2ff">8</text>
+
+  <g font-family="'Segoe UI','Inter','Helvetica Neue',Arial,sans-serif">
+    <text x="80" y="92" fill="#d9b96a" font-size="13" font-weight="600" letter-spacing="5">УЧЕБНЫЙ АРХИВ · 2026</text>
+
+    <text x="80" y="182" font-size="66" font-weight="800" letter-spacing="-2" fill="#f4f6ff">ASP.NET <tspan fill="url(#title)">CORE</tspan></text>
+
+    <text x="82" y="228" fill="#a7aec6" font-size="21" font-weight="400">От Web Forms до защищённого Web API — семь проектов, семь solution’ов.</text>
+
+    <rect x="80" y="256" width="520" height="1" fill="url(#accent)" opacity="0.45"/>
+
+    <text x="80" y="302" fill="#8b93aa" font-size="13" font-weight="500" letter-spacing="2.4">WEB FORMS  ·  MVC  ·  RAZOR  ·  SIGNALR  ·  IDENTITY  ·  JWT  ·  WEB API</text>
+  </g>
+
+  <rect x="0.5" y="0.5" width="1279" height="359" fill="none" stroke="#ffffff" stroke-opacity="0.08"/>
+</svg>

@@ -1,0 +1,46 @@
+@page
+@model ProfileModel
+@{
+    ViewData["Title"] = "Профиль";
+}
+
+<h1>Профиль</h1>
+<p>E-mail: <strong>@Model.Email</strong></p>
+
+@if (!string.IsNullOrEmpty(Model.Message))
+{
+    <div class="ok">@Model.Message</div>
+}
+<div asp-validation-summary="ModelOnly" class="error"></div>
+
+<h2>Двухфакторная аутентификация (2FA)</h2>
+
+@if (Model.ShowSetup)
+{
+    <p>1. Отсканируйте QR-код приложением Google Authenticator / Microsoft Authenticator.</p>
+    <img src="@Model.QrCodeDataUri" alt="QR-код для 2FA" class="qr" width="220" height="220" />
+    <p>Или введите ключ вручную: <code>@Model.SharedKey</code></p>
+    <p>2. Введите 6-значный код из приложения:</p>
+
+    <form method="post" asp-page-handler="Verify" class="form">
+        <div class="field">
+            <label for="code">Код</label>
+            <input id="code" name="code" inputmode="numeric" autocomplete="one-time-code" />
+        </div>
+        <button type="submit" class="btn">Подтвердить и включить 2FA</button>
+    </form>
+}
+else if (Model.Is2faEnabled)
+{
+    <p class="ok">2FA включена.</p>
+    <form method="post" asp-page-handler="Disable">
+        <button type="submit" class="btn danger">Отключить 2FA</button>
+    </form>
+}
+else
+{
+    <p>2FA выключена.</p>
+    <form method="post" asp-page-handler="Enable">
+        <button type="submit" class="btn">Включить 2FA</button>
+    </form>
+}

@@ -1,0 +1,5 @@
+@model AlertModel
+<div class="alert alert-@Model.Type alert-dismissible fade show" role="alert" @(Model.AutoHide ? "data-autohide=5000" : "")>
+    @Model.Text
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Закрыть"></button>
+</div>

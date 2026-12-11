@@ -1,0 +1,143 @@
+@model IEnumerable<DashboardCard>
+
+@*
+    Layout здесь НЕ задаётся явно — им управляет _ViewStart.cshtml:
+    Layout = "_AppLayout" в обычном режиме, Layout = "_PrintLayout" если ViewData["Mode"] == "Print"
+    (см. доп. задание "средний уровень").
+*@
+
+@{
+    ViewData["Title"] = "Дашборд";
+}
+
+<!-- Админ-дашборд v1.0 -->
+
+@functions {
+    // Задание 3.1
+    string GetTrendLabel(Trend t) => t switch
+    {
+        Trend.Up => "Рост",
+        Trend.Down => "Снижение",
+        Trend.Stable => "Стабильно",
+        _ => "Неизвестно"
+    };
+
+    // Доп. задание (сложный уровень) — среднее значение для renderSummary
+    decimal GetAverage(IEnumerable<DashboardCard> cards) =>
+        cards.Any() ? cards.Average(c => c.Value) : 0;
+}
+
+@{
+    // Задание 3.2 — локальные переменные
+    var totalValue = Model.Sum(c => c.Value);
+    var cardCount = Model.Count();
+    int i = 0;
+}
+
+@section PageHeader {
+    @* Данные за период из контроллера *@
+    <h1>Дашборд</h1>
+    <p>
+        @cardCount показателей, сумма: @totalValue @ViewBag.Currency
+        — период: @ViewData["ReportPeriod"]
+    </p>
+}
+
+@if (ViewData["Mode"] as string != "Print")
+{
+    @section Actions {
+        <a class="btn-print" href="/Dashboard/Print">Печать</a>
+    }
+}
+
+@*
+    Доп. задание (сложный уровень) — шаблонные делегаты Func<T, IHtmlContent>.
+    В отличие от partial (Html.PartialAsync), делегат компилируется как часть текущего
+    представления: не создаёт отдельный рендер-контекст, не ищет файл по имени,
+    быстрее для мелких повторяющихся фрагментов внутри одной страницы.
+    Partial лучше, когда фрагмент переиспользуется в разных представлениях
+    и должен оставаться самостоятельным (со своей моделью, как _DashboardCard.cshtml).
+*@
+@{
+    Func<DashboardCard, Microsoft.AspNetCore.Html.IHtmlContent> renderCard =
+    @<div class="card card-delegate">
+        <h4>@item.Title</h4>
+        <p>@item.Value @item.Unit — @GetTrendLabel(item.Trend)</p>
+        @if (item.Value < 0)
+        {
+            <span class="badge badge-negative">Отрицательное значение</span>
+        }
+    </div>;
+
+    Func<IEnumerable<DashboardCard>, Microsoft.AspNetCore.Html.IHtmlContent> renderSummary =
+    @<div class="delegate-summary">
+        <p>Карточек: @item.Count()</p>
+        <p>Сумма: @item.Sum(c => c.Value)</p>
+        <p>Среднее: @GetAverage(item)</p>
+    </div>;
+}
+
+<section class="cards-grid">
+    @* Задание 3.4-3.5 — обычный цикл, часть карточек напрямую, часть через partial *@
+    @foreach (var card in Model)
+    {
+        @if (i > 0 && i % 3 == 0)
+        {
+            <div class="row-break"></div>
+        }
+
+        if (card.Id % 2 == 0)
+        {
+            @* чётные карточки — через типизированный partial *@
+            @await Html.PartialAsync("_DashboardCard", card)
+        }
+        else
+        {
+            @* нечётные карточки — напрямую в цикле *@
+            <div class="dashboard-card">
+                <h3>@card.Title</h3>
+                <p class="value">@card.Value @card.Unit</p>
+                <p class="trend">
+                    Тренд: @GetTrendLabel(card.Trend)
+                    @if (card.Trend == Trend.Up)
+                    {
+                        <span>↑</span>
+                    }
+                    else if (card.Trend == Trend.Down)
+                    {
+                        <span>↓</span>
+                    }
+                    else
+                    {
+                        <span>→</span>
+                    }
+                </p>
+
+                @if (card.Value < 0)
+                {
+                    <span class="badge badge-negative">Отрицательное значение</span>
+                }
+
+                <p class="description">@card.Description</p>
+            </div>
+        }
+
+        i++;
+    }
+</section>
+
+<section class="cards-grid-delegate">
+    <h2>Те же карточки через шаблонный делегат</h2>
+    @foreach (var card in Model)
+    {
+        @renderCard(card)
+    }
+</section>
+
+<section class="summary">
+    <h2>Сводка</h2>
+    <p>Всего карточек: @cardCount</p>
+    <p>Сумма значений: @totalValue</p>
+
+    @renderSummary(Model)
+</section>

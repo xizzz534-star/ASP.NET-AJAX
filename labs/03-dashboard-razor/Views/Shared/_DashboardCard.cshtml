@@ -1,0 +1,38 @@
+@model DashboardCard
+
+@functions {
+    // Метод тренда, доступен и в этом partial (дублируется независимо от Index.cshtml,
+    // т.к. @functions в одном .cshtml не виден другому)
+    string GetTrendLabel(Trend t) => t switch
+    {
+        Trend.Up => "Рост",
+        Trend.Down => "Снижение",
+        Trend.Stable => "Стабильно",
+        _ => "Неизвестно"
+    };
+
+    // Доп. задание (лёгкий уровень) — классификация значения
+    string GetValueClass(decimal value)
+    {
+        if (value < 0) return "Отрицательное";
+        if (value > 0 && value < 1000) return "Низкое";
+        if (value >= 1000 && value <= 10000) return "Среднее";
+        return "Высокое";
+    }
+}
+
+<div class="dashboard-card">
+    <h3>@Model.Title</h3>
+    <p class="value">
+        @Model.Value @Model.Unit
+        <span class="value-class">(@GetValueClass(Model.Value))</span>
+    </p>
+    <p class="trend">Тренд: @GetTrendLabel(Model.Trend)</p>
+
+    @if (Model.Value < 0)
+    {
+        <span class="badge badge-negative">Отрицательное значение</span>
+    }
+
+    <p class="description">@Model.Description</p>
+</div>

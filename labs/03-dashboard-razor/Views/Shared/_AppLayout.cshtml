@@ -1,0 +1,14 @@
+@{
+    // Задание 2.2 — дочерний layout, вкладывается в базовый
+    Layout = "_Layout";
+}
+
+<div class="app-layout">
+    <section class="app-main">
+        @RenderBody()
+    </section>
+
+    <aside class="app-sidebar">
+        @await Component.InvokeAsync("TrendSummary")
+    </aside>
+</div>

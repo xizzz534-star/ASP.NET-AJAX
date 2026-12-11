@@ -1,0 +1,17 @@
+@{
+    // Доп. задание (средний уровень) — упрощённый каркас для печати:
+    // без шапки, навигации и подвала (в отличие от _Layout, здесь только @RenderBody()).
+    // Собственный HTML-каркас без Layout, поэтому явно Layout = null.
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8" />
+    <title>@ViewData["Title"] - Печать</title>
+    <link rel="stylesheet" href="~/css/site.css" />
+</head>
+<body class="print-mode">
+    @RenderBody()
+</body>
+</html>

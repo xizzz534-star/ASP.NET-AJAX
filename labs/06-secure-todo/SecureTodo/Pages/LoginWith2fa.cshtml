@@ -1,0 +1,22 @@
+@page
+@model LoginWith2faModel
+@{
+    ViewData["Title"] = "Двухфакторная аутентификация";
+}
+
+<h1>Подтверждение входа</h1>
+<p>Введите 6-значный код из приложения-аутентификатора.</p>
+
+<form method="post" class="form">
+    <div asp-validation-summary="ModelOnly" class="error"></div>
+    <input type="hidden" asp-for="ReturnUrl" />
+    <input type="hidden" asp-for="RememberMe" />
+
+    <div class="field">
+        <label asp-for="Input.Code"></label>
+        <input asp-for="Input.Code" autocomplete="one-time-code" inputmode="numeric" />
+        <span asp-validation-for="Input.Code" class="error"></span>
+    </div>
+
+    <button type="submit" class="btn">Подтвердить</button>
+</form>

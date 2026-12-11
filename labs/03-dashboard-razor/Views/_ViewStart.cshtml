@@ -1,0 +1,11 @@
+@{
+    // Доп. задание (средний уровень) — выбор layout в зависимости от ViewData["Mode"]
+    if (ViewData["Mode"] as string == "Print")
+    {
+        Layout = "_PrintLayout";
+    }
+    else
+    {
+        Layout = "_AppLayout";
+    }
+}

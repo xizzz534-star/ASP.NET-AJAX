@@ -1,0 +1,49 @@
+@page "/admin"
+@model SecureTodo.Pages.Admin.IndexModel
+@{
+    ViewData["Title"] = "Admin Panel";
+}
+
+<h1>Admin Panel</h1>
+
+@if (!string.IsNullOrEmpty(Model.Message))
+{
+    <div class="ok">@Model.Message</div>
+}
+@if (!string.IsNullOrEmpty(Model.Error))
+{
+    <div class="error">@Model.Error</div>
+}
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>Имя</th>
+            <th>E-mail</th>
+            <th>Роли</th>
+            <th>Сменить роль</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var u in Model.Users)
+        {
+            <tr>
+                <td>@u.FullName</td>
+                <td>@u.Email</td>
+                <td>@string.Join(", ", u.Roles)</td>
+                <td>
+                    <form method="post" asp-page-handler="ChangeRole" class="inline">
+                        <input type="hidden" name="userId" value="@u.Id" />
+                        <select name="newRole">
+                            @foreach (var role in SecureTodo.Pages.Admin.IndexModel.AllRoles)
+                            {
+                                <option value="@role" selected="@u.Roles.Contains(role)">@role</option>
+                            }
+                        </select>
+                        <button type="submit" class="btn">Применить</button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

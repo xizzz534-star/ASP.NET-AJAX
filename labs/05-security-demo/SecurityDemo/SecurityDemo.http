@@ -1,0 +1,16 @@
+@host = https://localhost:7100
+
+### 1. Получить JWT (логин через API)
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{ "email": "admin@demo.com", "password": "Admin123" }
+
+### 2. Вставьте токен из ответа выше
+@token = PASTE_TOKEN_HERE
+
+GET {{host}}/api/tasks
+Authorization: Bearer {{token}}
+
+### 3. Без токена -> 401
+GET {{host}}/api/tasks

@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Админ-панель</title>
+    <link rel="stylesheet" href="~/css/site.css" />
+</head>
+<body>
+    <header>
+        <div class="logo">Админ-панель</div>
+        <nav>
+            <a href="#">Дашборд</a>
+            <a href="#">Настройки</a>
+        </nav>
+    </header>
+
+    <main>
+        @* Задание 2.1 — условный вывод кастомного заголовка страницы через секцию PageHeader *@
+        @if (IsSectionDefined("PageHeader"))
+        {
+            @RenderSection("PageHeader", required: false)
+        }
+        else
+        {
+            <h1>Панель управления</h1>
+        }
+
+        @* Секция для кнопок действий (доп. задание) *@
+        @RenderSection("Actions", required: false)
+
+        @RenderBody()
+    </main>
+
+    <footer>
+        &copy; @DateTime.Now.Year Админ-панель
+    </footer>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

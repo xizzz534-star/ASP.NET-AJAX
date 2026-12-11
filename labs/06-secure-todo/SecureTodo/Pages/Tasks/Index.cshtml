@@ -1,0 +1,57 @@
+@page "/tasks"
+@model SecureTodo.Pages.Tasks.IndexModel
+@inject IAuthorizationService Auth
+@{
+    ViewData["Title"] = "Задачи";
+}
+
+<h1>Задачи</h1>
+<p><a asp-page="/Tasks/Create" class="btn">Новая задача</a></p>
+
+@if (!Model.Items.Any())
+{
+    <p>Задач пока нет.</p>
+}
+else
+{
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Название</th>
+                <th>Описание</th>
+                <th>Автор</th>
+                <th>Создана</th>
+                <th>Статус</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var t in Model.Items)
+            {
+                // Resource-based авторизация прямо в Razor Page
+                var canEdit = (await Auth.AuthorizeAsync(User, t, "CanEditTask")).Succeeded;
+
+                <tr id="task-@t.Id" class="@(t.IsCompleted ? "done" : "")">
+                    <td>@t.Title</td>
+                    <td>@t.Description</td>
+                    <td>@(t.User?.FullName ?? t.User?.Email)</td>
+                    <td>@t.CreatedAt.ToLocalTime().ToString("g")</td>
+                    <td class="status">@(t.IsCompleted ? "Выполнена" : "В работе")</td>
+                    <td class="actions">
+                        @if (canEdit)
+                        {
+                            if (!t.IsCompleted)
+                            {
+                                <button type="button" class="btn js-complete" data-id="@t.Id">Отметить выполненной</button>
+                            }
+                            <a asp-page="/Tasks/Edit" asp-route-id="@t.Id" class="btn">Редактировать</a>
+                            <form method="post" asp-page-handler="Delete" asp-route-id="@t.Id" class="inline" data-confirm="Удалить задачу?">
+                                <button type="submit" class="btn danger">Удалить</button>
+                            </form>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

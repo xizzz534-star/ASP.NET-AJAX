@@ -1,0 +1,23 @@
+@model IEnumerable<TrendSummaryItem>
+
+<div class="trend-summary">
+    <h3>Сводка по трендам</h3>
+
+    @if (!Model.Any())
+    {
+        <p>Нет данных</p>
+    }
+    else
+    {
+        <ul>
+            @foreach (var item in Model)
+            {
+                <li>
+                    <strong>@item.Trend</strong> —
+                    карточек: @item.Count,
+                    сумма: @item.TotalValue
+                </li>
+            }
+        </ul>
+    }
+</div>

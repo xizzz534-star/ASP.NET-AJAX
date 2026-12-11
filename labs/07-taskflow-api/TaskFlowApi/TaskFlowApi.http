@@ -1,0 +1,137 @@
+@baseUrl = https://localhost:7001
+@key = 550e8400-e29b-41d4-a716-446655440000
+
+### ===== Проекты =====
+### Все проекты (есть seed-проект)
+GET {{baseUrl}}/api/projects
+
+### Создать проект
+POST {{baseUrl}}/api/projects
+Content-Type: application/json
+
+{ "name": "Веб-сайт", "description": "Корпоративный портал" }
+
+### Проект по ID
+GET {{baseUrl}}/api/projects/1
+
+### Обновить проект
+PUT {{baseUrl}}/api/projects/1
+Content-Type: application/json
+
+{ "name": "Веб-сайт v2", "description": "Обновлённый портал" }
+
+### Пустое имя → 400
+POST {{baseUrl}}/api/projects
+Content-Type: application/json
+
+{ "name": "", "description": "test" }
+
+### Удалить проект (каскадно удалит задачи)
+DELETE {{baseUrl}}/api/projects/2
+
+### ===== Задачи v1 (deprecated) =====
+### Создать задачу
+POST {{baseUrl}}/api/v1/tasks
+Content-Type: application/json
+
+{ "title": "Сверстать главную", "status": "ToDo", "projectId": 1 }
+
+### Получить задачу (есть Description, нет Priority)
+GET {{baseUrl}}/api/v1/tasks/1
+
+### PUT без status → 400
+PUT {{baseUrl}}/api/v1/tasks/1
+Content-Type: application/json
+
+{ "title": "Новый заголовок" }
+
+### PUT со status → 204
+PUT {{baseUrl}}/api/v1/tasks/1
+Content-Type: application/json
+
+{ "title": "Новый заголовок", "status": "InProgress" }
+
+### Короткий title → 400
+POST {{baseUrl}}/api/tasks
+Content-Type: application/json
+
+{ "title": "abc", "projectId": 1 }
+
+### DueDate в прошлом → 400
+POST {{baseUrl}}/api/tasks
+Content-Type: application/json
+
+{ "title": "Старая задача", "projectId": 1, "dueDate": "2020-01-01T00:00:00Z" }
+
+### ===== Комментарии =====
+### Добавить комментарий к задаче 1
+POST {{baseUrl}}/api/tasks/1/comments
+Content-Type: application/json
+
+{ "content": "Нужно уточнить ТЗ", "authorId": 1 }
+
+### Комментарии задачи 1
+GET {{baseUrl}}/api/tasks/1/comments
+
+### Несуществующая задача → 404
+GET {{baseUrl}}/api/tasks/999/comments
+
+### Удалить комментарий
+DELETE {{baseUrl}}/api/comments/1
+
+### ===== Задачи v2 =====
+### v2 — есть Priority, нет Description
+GET {{baseUrl}}/api/v2/tasks/1
+
+### Пагинация + фильтр + сортировка
+GET {{baseUrl}}/api/v2/tasks?page=1&pageSize=5&status=InProgress&sortBy=dueDate&sortDir=desc
+
+### Поиск
+GET {{baseUrl}}/api/v2/tasks?page=1&pageSize=10&search=верст
+
+### pageSize > 50 → 400
+GET {{baseUrl}}/api/v2/tasks?page=1&pageSize=100
+
+### Несуществующая задача → 404 ProblemDetails
+GET {{baseUrl}}/api/v2/tasks/9999
+
+### ===== Идемпотентность =====
+### Первый запрос — создаёт задачу (201)
+POST {{baseUrl}}/api/v2/tasks
+X-Idempotency-Key: {{key}}
+Content-Type: application/json
+
+{ "title": "Новая задача", "priority": "High", "projectId": 1 }
+
+### Повтор с тем же ключом и телом → тот же ответ
+POST {{baseUrl}}/api/v2/tasks
+X-Idempotency-Key: {{key}}
+Content-Type: application/json
+
+{ "title": "Новая задача", "priority": "High", "projectId": 1 }
+
+### Тот же ключ, другое тело → 409
+POST {{baseUrl}}/api/v2/tasks
+X-Idempotency-Key: {{key}}
+Content-Type: application/json
+
+{ "title": "Другая задача", "priority": "Low", "projectId": 1 }
+
+### Без ключа → 400
+POST {{baseUrl}}/api/v2/tasks
+Content-Type: application/json
+
+{ "title": "Без ключа", "priority": "Medium", "projectId": 1 }
+
+### ===== Бизнес-правило =====
+### Завершить задачу без комментариев → 422 (подставьте id задачи без комментариев)
+PATCH {{baseUrl}}/api/v2/tasks/2/status
+Content-Type: application/json
+
+{ "status": "Done" }
+
+### Задача 1 после добавления комментария → 200
+PATCH {{baseUrl}}/api/v2/tasks/1/status
+Content-Type: application/json
+
+{ "status": "Done" }

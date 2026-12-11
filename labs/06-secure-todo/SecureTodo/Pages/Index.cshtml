@@ -1,0 +1,21 @@
+@page "/"
+@model IndexModel
+@{
+    ViewData["Title"] = "Главная";
+}
+
+<h1>Безопасный Todo-менеджер</h1>
+
+@if (User.Identity?.IsAuthenticated == true)
+{
+    <p class="welcome">Здравствуйте, <strong>@Model.DisplayName</strong>!</p>
+    <p><a asp-page="/Tasks/Index" class="btn">Мои задачи</a> <a asp-page="/Tasks/Create" class="btn">Создать задачу</a></p>
+}
+else
+{
+    <p>Вы не вошли в систему.</p>
+    <p>
+        <a asp-page="/Login" class="btn">Войти</a>
+        <a asp-page="/Register" class="btn">Зарегистрироваться</a>
+    </p>
+}

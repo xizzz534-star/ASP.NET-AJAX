@@ -1,0 +1,27 @@
+@{ ViewData["Title"] = "Главная"; }
+<h1>Безопасность: аутентификация и авторизация</h1>
+
+<div class="card">
+    <p>Демо-проект: ASP.NET Core Identity, роли, политики, resource-based авторизация, JWT, CSRF, XSS и security headers.</p>
+    <p class="muted">Тестовые аккаунты:</p>
+    <table>
+        <tr><th>Email</th><th>Пароль</th><th>Роль</th><th>Возраст</th></tr>
+        <tr><td>admin@demo.com</td><td>Admin123</td><td>Admin</td><td>30</td></tr>
+        <tr><td>author@demo.com</td><td>Author123</td><td>Author</td><td>25</td></tr>
+        <tr><td>user@demo.com</td><td>User1234</td><td>User</td><td>16</td></tr>
+    </table>
+</div>
+
+<div class="card">
+    <h3>Что проверить</h3>
+    <ul>
+        <li>Страница «Профиль» и «Задачи» без входа: редирект на логин.</li>
+        <li>«18+»: user@demo.com получит 403 (политика MinimumAge), admin и author пройдут.</li>
+        <li>Создание задачи: только Admin и Author. Редактирование: владелец или Admin.</li>
+        <li>5 неверных паролей подряд: блокировка аккаунта на 15 минут.</li>
+        <li>XSS: создайте задачу с описанием <code>&lt;script&gt;alert(1)&lt;/script&gt;</code>: Razor его закодирует.</li>
+        <li>CSRF/AJAX: кнопка 👍 отправляет токен в заголовке X-CSRF-TOKEN.</li>
+        <li>JWT: файл <code>SecurityDemo.http</code> (логин через <code>/api/auth/login</code>, затем <code>GET /api/tasks</code>).</li>
+        <li>Заголовки безопасности: DevTools → Network → Response Headers.</li>
+    </ul>
+</div>

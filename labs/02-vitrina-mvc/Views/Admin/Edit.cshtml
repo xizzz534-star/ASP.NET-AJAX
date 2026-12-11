@@ -1,0 +1,81 @@
+@model Product
+@{
+    var isNew = Model.Id == 0;
+    ViewData["Title"] = isNew ? "Новый товар" : "Редактирование товара";
+    var images = (List<string?>)ViewBag.Images;
+    var tags = (List<string>)ViewBag.Tags;
+}
+
+<h1 class="page-title">@ViewData["Title"]</h1>
+
+<div class="row justify-content-center">
+    <div class="col-12 col-md-8 col-lg-6">
+        <form asp-action="@(isNew ? "Create" : "Edit")" method="post" class="card card-body">
+            <input type="hidden" asp-for="Id" />
+
+            <div class="mb-3">
+                <label asp-for="Name" class="form-label"></label>
+                <input asp-for="Name" class="form-control" />
+                <span asp-validation-for="Name" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Description" class="form-label"></label>
+                <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+                <span asp-validation-for="Description" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Tag" class="form-label"></label>
+                <input asp-for="Tag" class="form-control" list="tagList" />
+                <datalist id="tagList">
+                    @foreach (var t in tags)
+                    {
+                        <option value="@t"></option>
+                    }
+                </datalist>
+                <span asp-validation-for="Tag" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Image" class="form-label"></label>
+                <select asp-for="Image" class="form-select">
+                    @foreach (var img in images)
+                    {
+                        <option value="@img" selected="@(img == Model.Image)">@img</option>
+                    }
+                </select>
+                <span asp-validation-for="Image" class="text-danger"></span>
+            </div>
+
+            <div class="row">
+                <div class="col-12 col-sm-6 mb-3">
+                    <label asp-for="Price" class="form-label"></label>
+                    <input asp-for="Price" class="form-control" />
+                    <span asp-validation-for="Price" class="text-danger"></span>
+                </div>
+                <div class="col-12 col-sm-6 mb-3">
+                    <label asp-for="OldPrice" class="form-label"></label>
+                    <input asp-for="OldPrice" class="form-control" />
+                    <span asp-validation-for="OldPrice" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Stock" class="form-label"></label>
+                <input asp-for="Stock" type="number" min="0" class="form-control" />
+                <span asp-validation-for="Stock" class="text-danger"></span>
+            </div>
+
+            <div class="form-check mb-4">
+                <input asp-for="IsHit" class="form-check-input" />
+                <label asp-for="IsHit" class="form-check-label"></label>
+            </div>
+
+            <div class="d-flex justify-content-between">
+                <a asp-action="Index" class="btn btn-secondary">Отмена</a>
+                <button type="submit" class="btn btn-primary">Сохранить</button>
+            </div>
+        </form>
+    </div>
+</div>

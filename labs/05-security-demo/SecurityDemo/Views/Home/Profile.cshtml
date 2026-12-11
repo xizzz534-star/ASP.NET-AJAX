@@ -1,0 +1,13 @@
+@{ ViewData["Title"] = "Профиль"; }
+<h1>Профиль</h1>
+<div class="card">
+    <p>Пользователь: <b>@User.Identity?.Name</b></p>
+    <p class="muted">Все claims текущего пользователя (восстановлены из зашифрованного cookie):</p>
+    <table>
+        <tr><th>Тип</th><th>Значение</th></tr>
+        @foreach (var c in User.Claims)
+        {
+            <tr><td>@c.Type</td><td>@c.Value</td></tr>
+        }
+    </table>
+</div>

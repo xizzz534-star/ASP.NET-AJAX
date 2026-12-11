@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Live-центр мониторинга</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: Segoe UI, Arial, sans-serif; margin: 0; background: #f2f4f8; color: #1f2937; }
+    header { background: #1e3a5f; color: #fff; padding: 12px 20px; display: flex; gap: 24px; align-items: center; flex-wrap: wrap; }
+    header h1 { font-size: 20px; margin: 0; }
+    .badge { background: rgba(255,255,255,.15); padding: 4px 10px; border-radius: 12px; font-size: 14px; }
+    main { display: grid; grid-template-columns: 380px 1fr; gap: 16px; padding: 16px; }
+    @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+    .card { background: #fff; border-radius: 8px; padding: 14px; box-shadow: 0 1px 3px rgba(0,0,0,.1); margin-bottom: 16px; }
+    .card h2 { font-size: 15px; margin: 0 0 10px; color: #1e3a5f; }
+    .row { display: flex; gap: 6px; margin-bottom: 8px; }
+    input[type=text], input[type=number] { flex: 1; padding: 7px 9px; border: 1px solid #cbd5e1; border-radius: 5px; min-width: 0; }
+    button { padding: 7px 12px; border: 0; border-radius: 5px; background: #2563eb; color: #fff; cursor: pointer; }
+    button:hover { background: #1d4ed8; }
+    button.gray { background: #64748b; }
+    button.red { background: #dc2626; }
+    #feed { height: 460px; overflow-y: auto; background: #fff; border-radius: 8px; padding: 10px; box-shadow: 0 1px 3px rgba(0,0,0,.1); }
+    .ev { padding: 6px 10px; margin-bottom: 5px; border-radius: 5px; border-left: 4px solid #94a3b8; background: #f8fafc; font-size: 14px; }
+    .ev small { color: #64748b; margin-right: 6px; }
+    .ev.connect { border-color: #16a34a; background: #f0fdf4; }
+    .ev.disconnect { border-color: #dc2626; background: #fef2f2; }
+    .ev.broadcast { border-color: #2563eb; background: #eff6ff; }
+    .ev.room { border-color: #9333ea; background: #faf5ff; }
+    .ev.system { border-color: #ea580c; background: #fff7ed; }
+    .ev.private { border-color: #db2777; background: #fdf2f8; }
+    #status { font-weight: 600; }
+    #status.ok { color: #86efac; } #status.wait { color: #fde047; } #status.bad { color: #fca5a5; }
+    #myId { font-family: Consolas, monospace; font-size: 12px; word-break: break-all; background: #f1f5f9; padding: 4px 6px; border-radius: 4px; display: block; margin-bottom: 8px; }
+    #typing { height: 18px; font-size: 13px; color: #64748b; font-style: italic; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 5px 6px; border-bottom: 1px solid #e2e8f0; }
+    tbody tr { cursor: pointer; } tbody tr:hover { background: #eff6ff; }
+    tr.me td { font-weight: 600; }
+    #streamList { max-height: 90px; overflow-y: auto; font-family: Consolas, monospace; font-size: 13px; margin-top: 8px; }
+    canvas { width: 100%; height: 120px; border: 1px solid #e2e8f0; border-radius: 5px; margin-top: 8px; background: #f8fafc; }
+  </style>
+</head>
+<body>
+<header>
+  <h1>📡 Live-центр мониторинга</h1>
+  <span class="badge">Онлайн: <b id="online">0</b></span>
+  <span class="badge">Статус: <span id="status" class="wait">Подключение…</span></span>
+  <span class="badge">Комната: <b id="curRoom">—</b></span>
+</header>
+
+<main>
+  <aside>
+    <div class="card">
+      <h2>Мой идентификатор</h2>
+      <code id="myId">—</code>
+    </div>
+
+    <div class="card">
+      <h2>Общий чат (широковещание)</h2>
+      <div class="row">
+        <input id="msgInput" type="text" placeholder="Сообщение всем…" />
+        <button id="btnSend">Отправить</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Комнаты</h2>
+      <div class="row">
+        <input id="roomInput" type="text" placeholder="Название комнаты (alpha)" />
+        <button id="btnJoin">Войти</button>
+        <button id="btnLeave" class="gray">Выйти</button>
+      </div>
+      <div class="row">
+        <input id="roomMsgInput" type="text" placeholder="Сообщение в комнату…" />
+        <button id="btnRoomSend">Отправить</button>
+      </div>
+      <div id="typing"></div>
+    </div>
+
+    <div class="card">
+      <h2>Приватное сообщение</h2>
+      <div class="row"><input id="privTo" type="text" placeholder="Кому (connectionId)" /></div>
+      <div class="row">
+        <input id="privText" type="text" placeholder="Текст…" />
+        <button id="btnPriv">Отправить приватно</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>HTTP-запросы (внешние уведомления)</h2>
+      <div class="row">
+        <button id="btnSystem" class="gray">Системное сообщение всем</button>
+      </div>
+      <div class="row">
+        <button id="btnExtRoom" class="gray">Внешнее уведомление в комнату</button>
+      </div>
+    </div>
+  </aside>
+
+  <section>
+    <div class="card">
+      <h2>Пользователи онлайн (клик — подставить в «Кому»)</h2>
+      <table>
+        <thead><tr><th>ConnectionId</th><th>Комната</th></tr></thead>
+        <tbody id="usersBody"></tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2>Стриминг случайных чисел</h2>
+      <div class="row">
+        <input id="streamMax" type="number" value="100" min="1" />
+        <button id="btnStart">Старт</button>
+        <button id="btnStop" class="red">Стоп</button>
+      </div>
+      <canvas id="chart" width="700" height="120"></canvas>
+      <div id="streamList"></div>
+    </div>
+
+    <h2 style="margin:0 0 8px;font-size:15px;color:#1e3a5f">Лента событий</h2>
+    <div id="feed"></div>
+  </section>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.0/signalr.min.js"></script>
+<script>
+  const $ = id => document.getElementById(id);
+
+  // ---------- Лента событий ----------
+  function addEvent(text, cls = "", label = "") {
+    const div = document.createElement("div");
+    div.className = "ev " + cls;
+    const time = document.createElement("small");
+    time.textContent = new Date().toLocaleTimeString();
+    div.appendChild(time);
+    if (label) {
+      const b = document.createElement("b");
+      b.textContent = "[" + label + "] ";
+      div.appendChild(b);
+    }
+    div.appendChild(document.createTextNode(text));   // textContent -> защита от XSS
+    const feed = $("feed");
+    feed.appendChild(div);
+    feed.scrollTop = feed.scrollHeight;
+  }
+
+  function setStatus(text, cls) {
+    $("status").textContent = text;
+    $("status").className = cls;
+  }
+
+  // ---------- Соединение (Задание 1 + 4) ----------
+  const connection = new signalR.HubConnectionBuilder()
+    .withUrl("/monitorHub")
+    .withAutomaticReconnect([0, 2000, 5000, 10000, 30000])
+    .build();
+
+  let currentRoom = "";   // Задание 4: имя текущей комнаты
+  let myId = "";
+
+  // ---------- Слушатели: Задание 1 ----------
+  connection.on("UserConnected", id => addEvent(`Подключился пользователь ${id}`, "connect"));
+  connection.on("UserDisconnected", id => addEvent(`Отключился пользователь ${id}`, "disconnect"));
+  connection.on("ReceiveMessage", (id, text) => addEvent(`${id}: ${text}`, "broadcast", "Все"));
+
+  // ---------- Слушатели: Задание 2 ----------
+  connection.on("JoinedRoom", room => {
+    currentRoom = room;
+    $("curRoom").textContent = room;
+    addEvent(`Вы вошли в комнату «${room}»`, "room", "Комната");
+  });
+  connection.on("LeftRoom", room => {
+    currentRoom = "";
+    $("curRoom").textContent = "—";
+    addEvent(`Вы вышли из комнаты «${room}»`, "room", "Комната");
+  });
+  connection.on("RoomMessage", (room, id, text) =>
+    addEvent(`${id}: ${text}`, "room", "Комната " + room));
+
+  // ---------- Слушатели: Задание 3 ----------
+  connection.on("OnlineCount", n => $("online").textContent = n);
+  connection.on("SystemMessage", text => addEvent(text, "system", "Система"));
+
+  // ---------- Слушатели: Задание 5 ----------
+  connection.on("PrivateMessage", (from, text) => addEvent(`от ${from}: ${text}`, "private", "Приватное"));
+  connection.on("PrivateSent", (to, text) => addEvent(`вы → ${to}: ${text}`, "private", "Приватное (отправлено)"));
+  connection.on("RoomNotification", (room, text) => addEvent(text, "room", "Уведомление: " + room));
+
+  // ---------- Доп. средний: список пользователей ----------
+  connection.on("UsersUpdated", users => {
+    const body = $("usersBody");
+    body.innerHTML = "";
+    users.forEach(u => {
+      const tr = document.createElement("tr");
+      if (u.connectionId === myId) tr.className = "me";
+      const td1 = document.createElement("td");
+      td1.textContent = u.connectionId + (u.connectionId === myId ? " (вы)" : "");
+      const td2 = document.createElement("td");
+      td2.textContent = u.room;
+      tr.append(td1, td2);
+      tr.onclick = () => $("privTo").value = u.connectionId;
+      body.appendChild(tr);
+    });
+  });
+
+  // ---------- Доп. лёгкий: «Печатает…» ----------
+  let typingHideTimer = null;
+  connection.on("UserTyping", id => {
+    $("typing").textContent = "Пользователь печатает…";
+    clearTimeout(typingHideTimer);
+    typingHideTimer = setTimeout(() => $("typing").textContent = "", 2000);
+  });
+
+  let typingDebounce = null;
+  $("roomMsgInput").addEventListener("input", () => {
+    if (!currentRoom) return;
+    clearTimeout(typingDebounce);
+    typingDebounce = setTimeout(() => {
+      connection.invoke("Typing", currentRoom).catch(console.error);
+    }, 500);
+  });
+
+  // ---------- Задание 4: переподключение ----------
+  connection.onreconnecting(() => setStatus("Переподключение…", "wait"));
+
+  connection.onreconnected(async () => {
+    setStatus("Подключено", "ok");
+    myId = connection.connectionId;
+    $("myId").textContent = myId;
+    if (currentRoom) {
+      try {
+        await connection.invoke("JoinRoom", currentRoom);   // восстанавливаем комнату
+      } catch (e) { console.error(e); }
+    }
+  });
+
+  connection.onclose(() => setStatus("Соединение потеряно", "bad"));
+
+  // ---------- Кнопки ----------
+  $("btnSend").onclick = async () => {
+    const text = $("msgInput").value.trim();
+    if (!text) return;
+    await connection.invoke("SendMessage", text);
+    $("msgInput").value = "";
+  };
+  $("msgInput").addEventListener("keydown", e => { if (e.key === "Enter") $("btnSend").click(); });
+
+  $("btnJoin").onclick = () => {
+    const room = $("roomInput").value.trim();
+    if (room) connection.invoke("JoinRoom", room).catch(console.error);
+  };
+  $("btnLeave").onclick = () => {
+    const room = currentRoom || $("roomInput").value.trim();
+    if (room) connection.invoke("LeaveRoom", room).catch(console.error);
+  };
+
+  $("btnRoomSend").onclick = async () => {
+    const text = $("roomMsgInput").value.trim();
+    if (!text) return;
+    if (!currentRoom) { addEvent("Сначала войдите в комнату", "system", "Система"); return; }
+    await connection.invoke("SendToRoom", currentRoom, text);
+    $("roomMsgInput").value = "";
+  };
+  $("roomMsgInput").addEventListener("keydown", e => { if (e.key === "Enter") $("btnRoomSend").click(); });
+
+  $("btnPriv").onclick = async () => {
+    const to = $("privTo").value.trim();
+    const text = $("privText").value.trim();
+    if (!to || !text) return;
+    await connection.invoke("SendPrivate", to, text);
+    $("privText").value = "";
+  };
+
+  async function postJson(url, data) {
+    const r = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data)
+    });
+    if (!r.ok) addEvent("HTTP ошибка: " + r.status, "disconnect", "HTTP");
+  }
+
+  $("btnSystem").onclick = () =>
+    postJson("/api/system", { text: "Системное уведомление, отправленное через HTTP POST" });
+
+  $("btnExtRoom").onclick = () => {
+    const room = currentRoom || $("roomInput").value.trim();
+    if (!room) { addEvent("Укажите комнату", "system", "Система"); return; }
+    postJson("/api/room-notify", { room, text: "Внешнее уведомление (HTTP POST)" });
+  };
+
+  // ---------- Доп. сложный: стриминг ----------
+  let streamSub = null;
+  const points = [];
+
+  function drawChart() {
+    const c = $("chart"), ctx = c.getContext("2d");
+    ctx.clearRect(0, 0, c.width, c.height);
+    if (points.length < 2) return;
+    const max = Math.max(1, +$("streamMax").value || 100);
+    const step = c.width / 59;
+    ctx.beginPath();
+    ctx.strokeStyle = "#2563eb";
+    ctx.lineWidth = 2;
+    points.forEach((v, i) => {
+      const x = i * step, y = c.height - (v / max) * (c.height - 10) - 5;
+      i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+  }
+
+  function stopStream(reason) {
+    if (streamSub) {
+      streamSub.dispose();   // отправляет отмену -> CancellationToken на сервере
+      streamSub = null;
+      addEvent(reason, "system", "Поток");
+    }
+  }
+
+  $("btnStart").onclick = () => {
+    if (streamSub) return;
+    points.length = 0;
+    $("streamList").innerHTML = "";
+    const max = parseInt($("streamMax").value) || 100;
+
+    streamSub = connection.stream("RandomStream", max).subscribe({
+      next: n => {
+        points.push(n);
+        if (points.length > 60) points.shift();
+        drawChart();
+        const d = document.createElement("div");
+        d.textContent = "→ " + n;
+        $("streamList").prepend(d);
+      },
+      error: err => { addEvent("Ошибка потока: " + err, "disconnect", "Поток"); streamSub = null; },
+      complete: () => { addEvent("Поток завершён", "system", "Поток"); streamSub = null; }
+    });
+    addEvent(`Поток запущен (max = ${max})`, "system", "Поток");
+  };
+
+  $("btnStop").onclick = () => stopStream("Поток остановлен");
+
+  // ---------- Старт ----------
+  connection.start()
+    .then(() => {
+      myId = connection.connectionId;
+      $("myId").textContent = myId;
+      setStatus("Подключено", "ok");
+      addEvent("Соединение установлено", "connect");
+    })
+    .catch(err => {
+      setStatus("Соединение потеряно", "bad");
+      addEvent("Не удалось подключиться: " + err, "disconnect");
+    });
+</script>
+</body>
+</html>

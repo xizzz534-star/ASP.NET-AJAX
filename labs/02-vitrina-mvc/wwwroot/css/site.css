@@ -1,0 +1,68 @@
+/* Кастомные стили — дополняют Bootstrap, не ломают его */
+
+/* 1. Центрированный заголовок страницы */
+.page-title {
+    text-align: center;
+    font-weight: 700;
+    margin-bottom: 1.5rem;
+}
+
+/* 2. Усиленный отступ у карточек на мобильных */
+@media (max-width: 575.98px) {
+    .product-card {
+        margin-bottom: 1.25rem;
+    }
+}
+
+/* 3. Свой цвет для кнопки «Оформить заказ» */
+.btn-order {
+    background-color: #ff6b35;
+    border-color: #ff6b35;
+    color: #fff;
+}
+
+.btn-order:hover,
+.btn-order:focus {
+    background-color: #e85a26;
+    border-color: #e85a26;
+    color: #fff;
+}
+
+/* Состояния карточек */
+.product-card {
+    transition: transform .15s ease, box-shadow .15s ease;
+}
+
+.product-card:not(.product-card--soldout):hover {
+    transform: translateY(-3px);
+    box-shadow: 0 .5rem 1rem rgba(0, 0, 0, .15);
+}
+
+.product-card--soldout img {
+    filter: grayscale(1);
+    opacity: .6;
+}
+
+.product-card.border-success {
+    background-color: #f6fff8;
+}
+
+/* Цены */
+.price-current {
+    font-size: 1.4rem;
+    font-weight: 700;
+}
+
+.price-old {
+    font-size: 1.1rem;
+    text-decoration: line-through;
+    color: #6c757d;
+}
+
+/* Миниатюра в корзине */
+.cart-thumb {
+    width: 48px;
+    height: 48px;
+    object-fit: cover;
+    border-radius: .25rem;
+}

@@ -1,0 +1,36 @@
+# --- .NET build output ---
+bin/
+obj/
+[Dd]ebug/
+[Rr]elease/
+*.user
+*.suo
+.vs/
+.vscode/
+*.userosscache
+*.sln.docstates
+
+# --- Databases created at runtime ---
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+
+# --- NuGet / Rider / VS Code ---
+packages/
+*.nupkg
+.idea/
+*.DotSettings.user
+
+# --- OS / editor junk ---
+.DS_Store
+Thumbs.db
+*.swp
+*~
+
+# --- Secrets ---
+appsettings.Development.local.json
+.env
+.env.*
+!.env.example
